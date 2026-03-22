@@ -1,0 +1,38 @@
+Package: bayesDecisionR
+Type: Package
+Title: Bayesian Decision-Theoretic Framework for Small-Sample
+        Experiments
+Version: 0.1.0
+Authors@R: c(
+    person("B", role = c("aut", "cre"),
+           email = "b@xx.xx"),
+    person("D", role = "aut",
+           email = "d@xx.xx"),
+    person("T", role = "aut",
+           email = "t@xx.xx"))
+Description: Implements a decision-theoretic Bayesian framework for
+    two-group comparisons in small-sample experiments (n = 3 to 20 per
+    group). Computes conjugate normal posteriors, Bayes factors, and
+    posterior expected losses under user-specified loss functions, then
+    derives the optimal decision (positive, negative, or inconclusive).
+    Provides tools for loss calibration across cost parameter grids,
+    base-rate sensitivity analysis, sequential pilot-to-confirmatory
+    pipelines, and publication-ready visualisations.
+    Methods are described in Berger (1985, ISBN:978-0-387-96098-2)
+    and Robert (2007, ISBN:978-0-387-71598-8).
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.0.0)
+Imports: stats, graphics, grDevices
+Suggests: testthat (>= 3.0.0), future, future.apply, torch, knitr,
+        rmarkdown, parallel, shiny
+Config/testthat/edition: 3
+VignetteBuilder: knitr
+URL: https://github.com/InPressSci/bayesDecisionR
+BugReports: https://github.com/InPressSci/bayesDecisionR/issues
+NeedsCompilation: no
+Packaged: 2026-03-22 18:24:44 UTC; branimir
+Author: B [aut, cre],
+  D [aut],
+  T [aut]
+Maintainer: B <b@xx.xx>

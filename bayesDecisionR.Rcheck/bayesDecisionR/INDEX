@@ -1,0 +1,35 @@
+base_rate_analysis      Base Rate Analysis: Global Expected Loss vs
+                        P(H1)
+bayes_decision          Bayesian Decision Rule for Two-Group Comparison
+bayes_factor            Bayes Factor for Two-Group Comparison
+bayes_posterior         Bayesian Conjugate Posterior for Two-Group
+                        Comparison
+calibrate_loss          Calibrate Loss Function Parameters
+calibrate_loss_parallel
+                        Parallel Loss Calibration
+check_system_capabilities
+                        Check System Capabilities
+estimate_pi1            Estimate the Base Rate of True Effects
+example_studies         Example Small-Sample Studies
+expected_loss           Compute Expected Loss for a Decision Rule
+expected_loss_gpu       GPU-Accelerated Expected Loss Computation
+expected_loss_grid      Parallel Expected Loss Computation
+expected_loss_grid_gpu
+                        GPU-Accelerated Grid of Expected Losses
+optimal_alpha           Compute Optimal Alpha for Decision-Theoretic
+                        Frequentist Rule
+pipeline_fdr            Pipeline False Discovery Rate for Two-Stage
+                        Screening
+plot_base_rate          Plot Base Rate Analysis
+plot_decision_boundary
+                        Plot Decision Boundary
+plot_loss_surface       Plot Loss Surface
+print.bayes_decision    Print method for bayes_decision objects
+realized_loss           Compute Realized Loss for Individual Decisions
+realized_loss_magnitude
+                        Magnitude-Sensitive Realized Loss
+run_app                 Launch Interactive Decision Explorer
+sequential_decision     Sequential Two-Stage Decision
+set_parallel            Set Parallel Backend
+summary.bayes_decision
+                        Summary method for bayes_decision objects

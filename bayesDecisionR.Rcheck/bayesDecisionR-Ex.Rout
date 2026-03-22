@@ -1,0 +1,1135 @@
+
+R version 4.5.2 (2025-10-31) -- "[Not] Part in a Rumble"
+Copyright (C) 2025 The R Foundation for Statistical Computing
+Platform: x86_64-pc-linux-gnu
+
+R is free software and comes with ABSOLUTELY NO WARRANTY.
+You are welcome to redistribute it under certain conditions.
+Type 'license()' or 'licence()' for distribution details.
+
+  Natural language support but running in an English locale
+
+R is a collaborative project with many contributors.
+Type 'contributors()' for more information and
+'citation()' on how to cite R or R packages in publications.
+
+Type 'demo()' for some demos, 'help()' for on-line help, or
+'help.start()' for an HTML browser interface to help.
+Type 'q()' to quit R.
+
+> pkgname <- "bayesDecisionR"
+> source(file.path(R.home("share"), "R", "examples-header.R"))
+> options(warn = 1)
+> base::assign(".ExTimings", "bayesDecisionR-Ex.timings", pos = 'CheckExEnv')
+> base::cat("name\tuser\tsystem\telapsed\n", file=base::get(".ExTimings", pos = 'CheckExEnv'))
+> base::assign(".format_ptime",
++ function(x) {
++   if(!is.na(x[4L])) x[1L] <- x[1L] + x[4L]
++   if(!is.na(x[5L])) x[2L] <- x[2L] + x[5L]
++   options(OutDec = '.')
++   format(x[1L:3L], digits = 7L)
++ },
++ pos = 'CheckExEnv')
+> 
+> ### * </HEADER>
+> library('bayesDecisionR')
+bayesDecisionR v0.1.0
+CPU cores available: 20
+Parallel backend: ready (future + future.apply)
+  -> Use set_parallel(19) for speedup
+GPU acceleration: torch installed but runtime missing
+  -> CUDA 11.5 detected but torch runtime not installed.
+> 
+> base::assign(".oldSearch", base::search(), pos = 'CheckExEnv')
+> base::assign(".old_wd", base::getwd(), pos = 'CheckExEnv')
+> cleanEx()
+> nameEx("base_rate_analysis")
+> ### * base_rate_analysis
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: base_rate_analysis
+> ### Title: Base Rate Analysis: Global Expected Loss vs P(H1)
+> ### Aliases: base_rate_analysis
+> 
+> ### ** Examples
+> 
+> # Without observed data (backward compatible)
+> br <- base_rate_analysis(n = 5, deltas = c(0, 0.5), reps = 1000)
+> head(br)
+   pi1 method global_el
+1 0.01   NHST  0.045338
+2 0.02   NHST  0.046676
+3 0.03   NHST  0.048014
+4 0.04   NHST  0.049352
+5 0.05   NHST  0.050690
+6 0.06   NHST  0.052028
+> 
+> # With observed effect sizes
+> set.seed(42)
+> d_obs <- c(rnorm(40, 0, 0.3), rnorm(60, 0.5, 0.4))
+> br2 <- base_rate_analysis(n = 5, deltas = c(0, 0.5), reps = 1000,
++                            effect_sizes = d_obs)
+> attr(br2, "pi1_estimate")
+$pi1_hat
+[1] 0.4586859
+
+$ci_lower
+[1] 0.3218823
+
+$ci_upper
+[1] 0.8177984
+
+$conf_level
+[1] 0.95
+
+$method
+[1] "mixture"
+
+$boot_distribution
+   [1] 0.3438212 0.5917071 0.5091936 0.3470657 0.6304518 0.3555260 0.5112801
+   [8] 0.3135418 0.6998975 0.4112385 0.4289042 0.4570810 0.5668802 0.8329128
+  [15] 0.8057312 0.5831977 0.3872725 0.5120210 0.4480993 0.4733906 0.4932447
+  [22] 0.7661368 0.4514491 0.4291183 0.6195228 0.3690096 0.6426591 0.4497403
+  [29] 0.3873344 0.4870824 0.5141863 0.4272559 0.7181803 0.4361466 0.3396131
+  [36] 0.3084460 0.8062870 0.5131577 0.5736014 0.3781208 0.8085846 0.3175628
+  [43] 0.4553818 0.5753781 0.4407487 0.5691658 0.5808631 0.4833589 0.6032681
+  [50] 0.5183160 0.6749747 0.5874731 0.3434831 0.4403766 0.4385753 0.4473663
+  [57] 0.7095266 0.4543521 0.7332177 0.5041512 0.4386271 0.5140787 0.5021757
+  [64] 0.3554142 0.3038250 0.3244839 0.5955358 0.4699612 0.4666866 0.4859262
+  [71] 0.5641219 0.6876991 0.6139910 0.6445525 0.5497575 0.5308409 0.4456669
+  [78] 0.3221676 0.5903381 0.5566479 0.3493879 0.4587379 0.6727233 0.5925277
+  [85] 0.3147826 0.4360777 0.5051030 0.5102866 0.4718996 0.3123596 0.5490513
+  [92] 0.5449047 0.7372838 0.5487246 0.3992768 0.7348782 0.3399784 0.7237105
+  [99] 0.4292008 0.3592592 0.2993984 0.7206569 0.5235632 0.4740157 0.4745417
+ [106] 0.8059418 0.4826982 0.4425670 0.4109562 0.3334354 0.6656530 0.5602220
+ [113] 0.4046246 0.8742634 0.3750069 0.4377867 0.3634837 0.5253978 0.3446454
+ [120] 0.4524783 0.4155007 0.4317307 0.3524202 0.4333597 0.7589226 0.3407480
+ [127] 0.3676579 0.7016715 0.4264935 0.3613286 0.7265511 0.4271123 0.4945513
+ [134] 0.3933145 0.7584181 0.3346369 0.3229841 0.7268681 0.6855064 0.4423676
+ [141] 0.4957157 0.8430751 0.3293826 0.6907090 0.5917713 0.7490231 0.6829085
+ [148] 0.8216267 0.4927726 0.4351727 0.4990443 0.7443920 0.4173330 0.7373628
+ [155] 0.5352143 0.7633162 0.4892835 0.5408458 0.6089614 0.6918476 0.5619139
+ [162] 0.3382930 0.7325469 0.8400052 0.5631817 0.4050276 0.4354414 0.7960982
+ [169] 0.6265398 0.6412705 0.5106248 0.3968662 0.4072773 0.4011402 0.3757305
+ [176] 0.7665907 0.6645170 0.7113498 0.4901351 0.5778557 0.5140170 0.5308259
+ [183] 0.5746919 0.5481426 0.7395366 0.7389526 0.5108208 0.5894449 0.6798940
+ [190] 0.5347276 0.2444768 0.3858278 0.4898423 0.4675261 0.3989409 0.6370779
+ [197] 0.6099363 0.7558181 0.5155764 0.6320160 0.3880025 0.5088860 0.6688795
+ [204] 0.4422463 0.4222603 0.4622015 0.6190018 0.4033514 0.3811342 0.2939570
+ [211] 0.5580846 0.6891589 0.4328839 0.4791183 0.6420460 0.4018219 0.7347043
+ [218] 0.6107218 0.3832369 0.4552419 0.3840508 0.5643287 0.3439413 0.6727585
+ [225] 0.6824477 0.5537229 0.3787402 0.4432079 0.4808305 0.3575909 0.4666502
+ [232] 0.3508022 0.4691149 0.4309103 0.4204062 0.6716322 0.3896302 0.5241861
+ [239] 0.6079819 0.7386577 0.5810633 0.7173505 0.4111607 0.6467837 0.5894641
+ [246] 0.5060390 0.6121984 0.5783602 0.5901291 0.4512036 0.6887437 0.4546309
+ [253] 0.3767840 0.3552290 0.6577371 0.4287665 0.3124650 0.5671543 0.6812482
+ [260] 0.3732371 0.8693930 0.4667387 0.5434174 0.5854478 0.7281936 0.4308332
+ [267] 0.7556669 0.4849922 0.4220738 0.4318462 0.4196228 0.8172668 0.6095598
+ [274] 0.5849245 0.6163031 0.5423755 0.6038988 0.3961607 0.5864225 0.3721970
+ [281] 0.3762456 0.3762573 0.6508405 0.5765583 0.3592400 0.3852574 0.4502277
+ [288] 0.7258349 0.3084591 0.3343037 0.7539282 0.4450881 0.5237539 0.4595554
+ [295] 0.2321047 0.6454986 0.7029599 0.9118389 0.6848953 0.6156894 0.8286795
+ [302] 0.6704777 0.5308508 0.5919539 0.8453786 0.6085688 0.4522803 0.6901505
+ [309] 0.6555746 0.5030839 0.5983361 0.6321058 0.4169940 0.4248223 0.4486620
+ [316] 0.5048735 0.5956539 0.5778085 0.4849411 0.3911559 0.6971772 0.7658874
+ [323] 0.4564005 0.5254740 0.8786104 0.6623536 0.5240450 0.8078288 0.5076207
+ [330] 0.3627123 0.4513311 0.4522041 0.6776031 0.4544734 0.3606822 0.7283834
+ [337] 0.6335666 0.4484392 0.4187988 0.3823267 0.4335809 0.6468370 0.4389089
+ [344] 0.7793298 0.7604927 0.4041472 0.8019465 0.5610561 0.5108492 0.3401184
+ [351] 0.6054824 0.6187957 0.3997784 0.6017371 0.6499235 0.8920074 0.3996964
+ [358] 0.5660679 0.4107847 0.2767508 0.4858075 0.4272505 0.3999534 0.5834009
+ [365] 0.4817400 0.4810238 0.6201408 0.3942879 0.2998101 0.4092800 0.4198934
+ [372] 0.4271347 0.3997928 0.5486520 0.5965974 0.5262822 0.6747301 0.4237968
+ [379] 0.5124156 0.6102981 0.7860926 0.6672985 0.6291552 0.3553244 0.4750595
+ [386] 0.4154098 0.4147622 0.4521452 0.4800446 0.6101645 0.4369235 0.3768970
+ [393] 0.5093425 0.6866991 0.6315546 0.4212944 0.4976663 0.6181671 0.3692036
+ [400] 0.4920893 0.7095112 0.3320920 0.4971016 0.6064923 0.6736463 0.8177002
+ [407] 0.7347600 0.4540794 0.4468515 0.6622376 0.4190998 0.4809749 0.5564237
+ [414] 0.4204646 0.6194020 0.7015109 0.7363832 0.4985315 0.4975895 0.5420797
+ [421] 0.4129106 0.8246201 0.4449656 0.8027101 0.5629381 0.5710055 0.5457575
+ [428] 0.4230274 0.6852813 0.3756058 0.5477226 0.5289453 0.7759190 0.6059477
+ [435] 0.3746916 0.8456999 0.6450945 0.4212773 0.5419355 0.4036201 0.4059349
+ [442] 0.7204562 0.5424840 0.6888032 0.5798562 0.3739717 0.8107474 0.6775946
+ [449] 0.5563499 0.6780131 0.4454923 0.4331333 0.5526581 0.6564071 0.8837000
+ [456] 0.5743590 0.5157591 0.6971844 0.6547828 0.4835487 0.4910214 0.5198756
+ [463] 0.7374482 0.4149725 0.6607462 0.4887168 0.2591765 0.5222252 0.4781317
+ [470] 0.3628997 0.4760949 0.5229940 0.5200599 0.4600858 0.3950474 0.7220639
+ [477] 0.5751328 0.4240823 0.4410265 0.4034928 0.4769242 0.5634126 0.3567403
+ [484] 0.5524019 0.5602723 0.4666636 0.6250062 0.5319648 0.4786224 0.5282188
+ [491] 0.8376890 0.4063478 0.6204104 0.4350760 0.7788245 0.4535874 0.5266571
+ [498] 0.4194124 0.4395993 0.6654275 0.4272653 0.5768126 0.6986382 0.4870989
+ [505] 0.3847994 0.3940364 0.4318597 0.3965215 0.4686299 0.3446486 0.4996049
+ [512] 0.3252448 0.4800274 0.4705113 0.4897495 0.8041457 0.4466246 0.4372140
+ [519] 0.6649688 0.6572894 0.2938313 0.3736276 0.4766277 0.7191668 0.4705892
+ [526] 0.5682066 0.3265334 0.4031152 0.6892830 0.6252701 0.5861220 0.6153590
+ [533] 0.4342530 0.6729137 0.5460237 0.3446841 0.4339241 0.7114023 0.6290138
+ [540] 0.4918999 0.7904461 0.5434242 0.4428594 0.5450362 0.6097477 0.7118970
+ [547] 0.6956862 0.3897277 0.5517103 0.7408985 0.3377962 0.4006868 0.6048500
+ [554] 0.7498835 0.3972836 0.2641283 0.6346738 0.4018308 0.4220516 0.4029183
+ [561] 0.4214991 0.6273676 0.6668945 0.8167667 0.3928215 0.4713310 0.4671304
+ [568] 0.4035031 0.6430438 0.4195594 0.6461405 0.4560560 0.5215552 0.5124607
+ [575] 0.4569170 0.3080256 0.4790514 0.7674555 0.5536811 0.4838711 0.3799259
+ [582] 0.7977301 0.4341596 0.5279332 0.7464582 0.3436853 0.5478132 0.7719681
+ [589] 0.6148017 0.6682268 0.6393373 0.4564342 0.4093249 0.5183188 0.5733342
+ [596] 0.3739296 0.3847403 0.7321235 0.7157102 0.4782445 0.3371453 0.3780530
+ [603] 0.5170010 0.5214096 0.5995565 0.4410283 0.3768089 0.4155234 0.4260218
+ [610] 0.3743556 0.4083683 0.5198329 0.5509323 0.6583876 0.5244032 0.5880782
+ [617] 0.6870018 0.3522675 0.3888608 0.3811726 0.4769965 0.4061573 0.4019462
+ [624] 0.7018899 0.5680652 0.6973388 0.5031022 0.7835061 0.5704887 0.5253369
+ [631] 0.2748542 0.5158333 0.6611981 0.5548682 0.6159408 0.7788999 0.4842547
+ [638] 0.5165222 0.3870503 0.4255819 0.4584591 0.4455396 0.4286229 0.4072985
+ [645] 0.4772631 0.4578263 0.4612110 0.4099776 0.8805108 0.5075859 0.4559798
+ [652] 0.6954399 0.4140211 0.6082606 0.5449070 0.4011515 0.6898229 0.4838516
+ [659] 0.6502144 0.5138651 0.7490425 0.6545542 0.6828141 0.3556802 0.2893074
+ [666] 0.4705657 0.6778427 0.5020503 0.4129050 0.4653190 0.5120684 0.7976929
+ [673] 0.5602614 0.5440349 0.3833209 0.6990014 0.4517890 0.5270661 0.3792884
+ [680] 0.4224405 0.4755192 0.4442559 0.8224618 0.7043628 0.4816536 0.3839218
+ [687] 0.3997750 0.8314800 0.7828177 0.7747919 0.2835242 0.5822211 0.4695474
+ [694] 0.5450670 0.4335290 0.5214300 0.5477774 0.7573242 0.4487436 0.5001747
+ [701] 0.4496515 0.7246937 0.4465401 0.8138108 0.4858475 0.6645917 0.5170387
+ [708] 0.4027983 0.3515794 0.6086508 0.3881737 0.3568989 0.7603211 0.4453643
+ [715] 0.4326698 0.6938439 0.5891324 0.4865138 0.3747930 0.6652482 0.4587514
+ [722] 0.5358826 0.8479901 0.7447880 0.4513597 0.7030512 0.2650142 0.3515150
+ [729] 0.3382206 0.5867996 0.6899572 0.4112750 0.3930271 0.4120578 0.7337223
+ [736] 0.6879640 0.8038929 0.5185487 0.4937316 0.4028751 0.4121028 0.6843717
+ [743] 0.4537791 0.3623009 0.3734150 0.5972536 0.5210305 0.4018147 0.3498723
+ [750] 0.6169673 0.5142475 0.4652097 0.4876712 0.6828447 0.3372117 0.6420493
+ [757] 0.3584830 0.4780252 0.6589838 0.5442471 0.6348948 0.8382466 0.4309989
+ [764] 0.5758227 0.7619359 0.8051728 0.6875456 0.5065261 0.4537800 0.4608985
+ [771] 0.3990476 0.7179600 0.7037472 0.3485309 0.7667927 0.5910086 0.3218769
+ [778] 0.4152013 0.6794680 0.5097161 0.8289557 0.7188236 0.8052761 0.6046278
+ [785] 0.5579966 0.6371412 0.4035221 0.6885775 0.5802226 0.5165340 0.6638773
+ [792] 0.7315975 0.7142101 0.5569189 0.6430626 0.6967492 0.3440877 0.6068180
+ [799] 0.4023851 0.7546611 0.4517488 0.6352849 0.5478884 0.4399536 0.4692316
+ [806] 0.7632625 0.4240321 0.7156282 0.6887127 0.4273173 0.5314517 0.4389649
+ [813] 0.5596612 0.6126333 0.6431645 0.6465053 0.6881388 0.4104557 0.5133750
+ [820] 0.6046349 0.4989787 0.4448243 0.6203367 0.3618990 0.5127836 0.6474878
+ [827] 0.3255232 0.4213060 0.5653524 0.7794467 0.4786302 0.5027670 0.3700771
+ [834] 0.4239710 0.5193098 0.6961451 0.3794788 0.7244876 0.7541365 0.4354607
+ [841] 0.5895749 0.6523865 0.6453160 0.4523866 0.5270329 0.5223477 0.5120307
+ [848] 0.3876003 0.5457169 0.3707532 0.3583175 0.4068000 0.6923539 0.5523273
+ [855] 0.5030609 0.5984517 0.4697442 0.4624069 0.7060979 0.3436678 0.3267052
+ [862] 0.5512291 0.6331748 0.6558302 0.4052292 0.6313754 0.4102264 0.5679043
+ [869] 0.6269549 0.4947731 0.5322038 0.4195610 0.3931241 0.2636335 0.5778851
+ [876] 0.6002356 0.4174775 0.4593478 0.3937339 0.6344607 0.7253369 0.5197901
+ [883] 0.5593879 0.5824071 0.7201573 0.3876993 0.4623395 0.4263315 0.5413155
+ [890] 0.7653308 0.7282586 0.8084433 0.3635854 0.6913544 0.5241309 0.4866598
+ [897] 0.4356907 0.6367768 0.4969045 0.4125078 0.4788208 0.7098215 0.4905073
+ [904] 0.4055700 0.4957703 0.5182978 0.4744533 0.4458241 0.3697342 0.4553276
+ [911] 0.7359409 0.7438531 0.4479394 0.5301487 0.4266461 0.5134395 0.3994874
+ [918] 0.4373335 0.3440303 0.4906784 0.4884021 0.7922288 0.5265058 0.4057296
+ [925] 0.6387071 0.3218824 0.6806261 0.4324123 0.3742206 0.6848933 0.5050715
+ [932] 0.9059777 0.4341946 0.8252293 0.6338608 0.5510174 0.5725510 0.6162976
+ [939] 0.5170267 0.5997774 0.4961727 0.4908143 0.6276945 0.3809419 0.7543286
+ [946] 0.4522192 0.6746837 0.7236886 0.5696180 0.5445956 0.8016577 0.4156533
+ [953] 0.5306973 0.4781419 0.4876453 0.4570114 0.8449619 0.4502766 0.7998604
+ [960] 0.5957957 0.6142738 0.7236585 0.4547488 0.8447740 0.4551265 0.3665742
+ [967] 0.5391138 0.4050166 0.3864941 0.5201633 0.4432331 0.5273314 0.2837055
+ [974] 0.4541970 0.5302657 0.3453770 0.4991456 0.4883529 0.3518606 0.5886069
+ [981] 0.3676140 0.5543551 0.7631347 0.5682178 0.7971832 0.5084565 0.5581253
+ [988] 0.4220438 0.5094493 0.4660925 0.6369641 0.3840711 0.6740926 0.5448526
+ [995] 0.7460092 0.6734891 0.5536935 0.5055647 0.5286170 0.4463596
+
+> attr(br2, "crossover")
+$pi1_star
+[1] 0.8878505
+
+$p_above_star
+[1] 0.003
+
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("base_rate_analysis", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("bayes_decision")
+> ### * bayes_decision
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: bayes_decision
+> ### Title: Bayesian Decision Rule for Two-Group Comparison
+> ### Aliases: bayes_decision
+> 
+> ### ** Examples
+> 
+> set.seed(42)
+> y_trt <- rnorm(5, mean = 0.8, sd = 1)
+> y_ctl <- rnorm(5, mean = 0, sd = 1)
+> result <- bayes_decision(y_trt, y_ctl)
+> print(result)
+Bayesian Decision-Theoretic Analysis
+=====================================
+  Observed difference:  d = 0.5880 (SE = 0.5554)
+  Sample sizes:         n1 = 5, n2 = 5
+  Prior:                N(0, 1.00^2)
+
+  NHST p-value:         0.3206  -->  inconclusive
+  P(delta > 0 | data):  0.8227
+  Bayes Factor BF10:    0.745
+
+  Decisions:
+    NHST (alpha=0.05):        inconclusive
+    Bayes-0.95:               inconclusive
+    Bayes-Optimal (t*=0.80):  positive
+    Bayes Factor (BF>3):      inconclusive
+
+  Expected losses:
+    L(positive)     = 0.1773
+    L(negative)     = 0.8227
+    L(inconclusive) = 0.2000
+  --> Optimal action: positive
+> summary(result)
+Bayesian Decision Summary
+-------------------------
+  d = 0.588 [95% CI: -0.693, 1.869] [95% CrI: -0.502, 1.401]
+  p = 0.3206 | P(d>0) = 0.823 | BF10 = 0.75
+  Loss: c_FP=1.0, c_I=0.2 --> threshold=0.80
+  NHST: inconclusive  | Bayes-Opt: positive      | BF: inconclusive
+  ** RESCUED: NHST inconclusive, Bayes-Optimal gives directional decision **
+> 
+> # From summary statistics
+> bayes_decision(3.2, 2.1, n1 = 8, n2 = 8, sd1 = 1.5, sd2 = 1.3, summary = TRUE)
+Bayesian Decision-Theoretic Analysis
+=====================================
+  Observed difference:  d = 1.1000 (SE = 0.7018)
+  Sample sizes:         n1 = 8, n2 = 8
+  Prior:                N(0, 1.00^2)
+
+  NHST p-value:         0.1393  -->  inconclusive
+  P(delta > 0 | data):  0.9003
+  Bayes Factor BF10:    1.308
+
+  Decisions:
+    NHST (alpha=0.05):        inconclusive
+    Bayes-0.95:               inconclusive
+    Bayes-Optimal (t*=0.80):  positive
+    Bayes Factor (BF>3):      inconclusive
+
+  Expected losses:
+    L(positive)     = 0.0997
+    L(negative)     = 0.9003
+    L(inconclusive) = 0.2000
+  --> Optimal action: positive
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("bayes_decision", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("bayes_factor")
+> ### * bayes_factor
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: bayes_factor
+> ### Title: Bayes Factor for Two-Group Comparison
+> ### Aliases: bayes_factor
+> 
+> ### ** Examples
+> 
+> bayes_factor(d = 0.8, se = 0.5)
+[1] 1.245181
+> bayes_factor(d = 0.1, se = 0.5)
+[1] 0.4544266
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("bayes_factor", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("bayes_posterior")
+> ### * bayes_posterior
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: bayes_posterior
+> ### Title: Bayesian Conjugate Posterior for Two-Group Comparison
+> ### Aliases: bayes_posterior
+> 
+> ### ** Examples
+> 
+> # From raw data
+> set.seed(42)
+> y_treatment <- rnorm(8, mean = 0.5, sd = 1)
+> y_control <- rnorm(8, mean = 0, sd = 1)
+> bayes_posterior(y_treatment, y_control)
+$d_hat
+[1] 0.3918817
+
+$se
+[1] 0.5121829
+
+$sp
+[1] 1.024366
+
+$df
+[1] 14
+
+$mu_post
+[1] 0.3104428
+
+$sigma_post
+[1] 0.4558673
+
+$p_positive
+[1] 0.7520623
+
+$cri_low
+[1] -0.5830406
+
+$cri_high
+[1] 1.203926
+
+$tau
+[1] 1
+
+$n1
+[1] 8
+
+$n2
+[1] 8
+
+$m1
+[1] 0.9396573
+
+$m2
+[1] 0.5477755
+
+$sd1
+[1] 0.7223726
+
+$sd2
+[1] 1.255718
+
+attr(,"class")
+[1] "bayes_posterior"
+> 
+> # From summary statistics
+> bayes_posterior(2.5, 1.8, n1 = 10, n2 = 10, sd1 = 1.2, sd2 = 0.9, summary = TRUE)
+$d_hat
+[1] 0.7
+
+$se
+[1] 0.4743416
+
+$sp
+[1] 1.06066
+
+$df
+[1] 18
+
+$mu_post
+[1] 0.5714286
+
+$sigma_post
+[1] 0.4285714
+
+$p_positive
+[1] 0.9087888
+
+$cri_low
+[1] -0.268556
+
+$cri_high
+[1] 1.411413
+
+$tau
+[1] 1
+
+$n1
+[1] 10
+
+$n2
+[1] 10
+
+$m1
+[1] 2.5
+
+$m2
+[1] 1.8
+
+$sd1
+[1] 1.2
+
+$sd2
+[1] 0.9
+
+attr(,"class")
+[1] "bayes_posterior"
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("bayes_posterior", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("calibrate_loss")
+> ### * calibrate_loss
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: calibrate_loss
+> ### Title: Calibrate Loss Function Parameters
+> ### Aliases: calibrate_loss
+> 
+> ### ** Examples
+> 
+> # Quick calibration (analytic)
+> cal <- calibrate_loss(n = 5, delta = c(0, 0.5),
++                       c_fp_range = c(0.5, 1.0, 2.0),
++                       c_i_range = c(0.1, 0.2, 0.5), reps = 1000)
+> head(cal)
+  c_fp c_i threshold n delta el_bayesopt el_nhst advantage optimal_method
+1  0.5 0.1       0.8 5   0.0      0.1770  0.0220   -0.1550           NHST
+2  0.5 0.1       0.8 5   0.5      0.0682  0.0889    0.0207  Bayes-Optimal
+3  0.5 0.2       0.6 5   0.0      0.3780  0.0265   -0.3515           NHST
+4  0.5 0.2       0.6 5   0.5      0.1096  0.1823    0.0727  Bayes-Optimal
+5  1.0 0.1       0.9 5   0.0      0.1740  0.0460   -0.1280           NHST
+6  1.0 0.1       0.9 5   0.5      0.0872  0.0899    0.0027  Bayes-Optimal
+> 
+> # Monte Carlo calibration (recommended for non-Gaussian data)
+> cal_mc <- calibrate_loss(n = 5, delta = c(0, 0.5),
++                          c_fp_range = c(1.0), c_i_range = c(0.2),
++                          reps = 2000, simulate = TRUE)
+> head(cal_mc)
+  c_fp c_i threshold n delta el_bayesopt el_nhst advantage optimal_method
+1    1 0.2       0.8 5   0.0      0.3560  0.0495   -0.3065           NHST
+2    1 0.2       0.8 5   0.5      0.1447  0.1799    0.0352  Bayes-Optimal
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("calibrate_loss", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("calibrate_loss_parallel")
+> ### * calibrate_loss_parallel
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: calibrate_loss_parallel
+> ### Title: Parallel Loss Calibration
+> ### Aliases: calibrate_loss_parallel
+> 
+> ### ** Examples
+> 
+> ## Not run: 
+> ##D set_parallel(workers = 8)
+> ##D cal <- calibrate_loss_parallel(n = c(3, 5, 10), delta = c(0, 0.2, 0.5, 0.8))
+> ## End(Not run)
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("calibrate_loss_parallel", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("check_system_capabilities")
+> ### * check_system_capabilities
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: check_system_capabilities
+> ### Title: Check System Capabilities
+> ### Aliases: check_system_capabilities
+> 
+> ### ** Examples
+> 
+> info <- check_system_capabilities()
+=== bayesDecisionR System Diagnostics ===
+
+CPU cores:         20
+Parallel backend:  READY
+
+torch package:     installed
+torch runtime:     NOT loaded
+CUDA GPU:          no
+System CUDA:       CUDA toolkit 11.5
+
+ADVICE:
+  CUDA 11.5 detected but torch runtime not installed.
+  torch supports CUDA: 11.8, 12.1, 12.4
+  Options:
+    1. Upgrade CUDA to a supported version: https://developer.nvidia.com/cuda-downloads
+    2. Use CPU parallel: set_parallel(19)
+
+=== Recommended ===
+  set_parallel(19); expected_loss_grid()
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("check_system_capabilities", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("estimate_pi1")
+> ### * estimate_pi1
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: estimate_pi1
+> ### Title: Estimate the Base Rate of True Effects
+> ### Aliases: estimate_pi1
+> 
+> ### ** Examples
+> 
+> # Storey's method from a vector of p-values
+> pvals <- c(runif(80, 0, 0.05), runif(20, 0, 1))
+> estimate_pi1(p_values = pvals, method = "storey")
+$pi1
+[1] 0.82
+
+$pi0
+[1] 0.18
+
+$method
+[1] "storey"
+
+$details
+$details$lambda
+[1] 0.5
+
+$details$m
+[1] 100
+
+$details$n_above_lambda
+[1] 9
+
+
+> 
+> # Historical calibration
+> estimate_pi1(replication_rate = 0.40, method = "historical")
+$pi1
+[1] 0.4
+
+$pi0
+[1] 0.6
+
+$method
+[1] "historical"
+
+$details
+$details$replication_rate
+[1] 0.4
+
+$details$note
+[1] "Lower bound: pi1 >= replication_rate"
+
+
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("estimate_pi1", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("example_studies")
+> ### * example_studies
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: example_studies
+> ### Title: Example Small-Sample Studies
+> ### Aliases: example_studies
+> ### Keywords: datasets
+> 
+> ### ** Examples
+> 
+> data(example_studies)
+> head(example_studies)
+  study_id  domain n1 n2   m1  sd1   m2  sd2 true_effect
+1  study_1 biology  3  6 6.58 1.45 6.58 1.17       FALSE
+2  study_2 biology  7  7 6.34 1.19 6.34 1.26       FALSE
+3  study_3 biology  3  7 3.10 1.01 3.10 1.03       FALSE
+4  study_4 biology 11  6 5.07 1.09 5.07 0.96       FALSE
+5  study_5 biology 12  4 9.23 0.77 9.23 0.63       FALSE
+6  study_6 ecology  6 10 5.33 0.92 5.33 0.85       FALSE
+> 
+> # Analyse first study
+> s <- example_studies[1, ]
+> result <- bayes_decision(s$m1, s$m2, n1 = s$n1, n2 = s$n2,
++                          sd1 = s$sd1, sd2 = s$sd2, summary = TRUE)
+> print(result)
+Bayesian Decision-Theoretic Analysis
+=====================================
+  Observed difference:  d = 0.0000 (SE = 0.8884)
+  Sample sizes:         n1 = 3, n2 = 6
+  Prior:                N(0, 1.00^2)
+
+  NHST p-value:         1.0000  -->  inconclusive
+  P(delta > 0 | data):  0.5000
+  Bayes Factor BF10:    0.664
+
+  Decisions:
+    NHST (alpha=0.05):        inconclusive
+    Bayes-0.95:               inconclusive
+    Bayes-Optimal (t*=0.80):  inconclusive
+    Bayes Factor (BF>3):      inconclusive
+
+  Expected losses:
+    L(positive)     = 0.5000
+    L(negative)     = 0.5000
+    L(inconclusive) = 0.2000
+  --> Optimal action: inconclusive
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("example_studies", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("expected_loss")
+> ### * expected_loss
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: expected_loss
+> ### Title: Compute Expected Loss for a Decision Rule
+> ### Aliases: expected_loss
+> 
+> ### ** Examples
+> 
+> expected_loss(n = 5, delta = 0.5)
+         method expected_loss accuracy false_positive_rate false_negative_rate
+1          NHST       0.18180   0.1038                  NA              0.8962
+2    Bayes-0.95       0.17332   0.1622                  NA              0.8378
+3 Bayes-Optimal       0.15424   0.4280                  NA              0.5720
+4  Bayes-Factor       0.17960   0.1172                  NA              0.8828
+  inconclusive_rate
+1            0.8930
+2            0.8306
+3            0.5222
+4            0.8790
+> expected_loss(n = 10, delta = 0.8, c_fp = 1.0, c_i = 0.5)
+         method expected_loss accuracy false_positive_rate false_negative_rate
+1          NHST        0.3010   0.3984                  NA              0.6016
+2    Bayes-0.95        0.2475   0.5054                  NA              0.4946
+3 Bayes-Optimal        0.0376   0.9624                  NA              0.0376
+4  Bayes-Factor        0.3178   0.3646                  NA              0.6354
+  inconclusive_rate
+1            0.6012
+2            0.4942
+3            0.0000
+4            0.6352
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("expected_loss", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("expected_loss_gpu")
+> ### * expected_loss_gpu
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: expected_loss_gpu
+> ### Title: GPU-Accelerated Expected Loss Computation
+> ### Aliases: expected_loss_gpu
+> 
+> ### ** Examples
+> 
+> ## Not run: 
+> ##D # GPU (if available)
+> ##D expected_loss_gpu(n = 5, delta = 0.5, reps = 1e6)
+> ##D 
+> ##D # CPU tensor backend (faster than base R for large reps)
+> ##D expected_loss_gpu(n = 5, delta = 0.5, reps = 1e5, device = "cpu")
+> ## End(Not run)
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("expected_loss_gpu", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("expected_loss_grid")
+> ### * expected_loss_grid
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: expected_loss_grid
+> ### Title: Parallel Expected Loss Computation
+> ### Aliases: expected_loss_grid
+> 
+> ### ** Examples
+> 
+> ## Not run: 
+> ##D set_parallel(workers = 4)
+> ##D results <- expected_loss_grid(n = c(3, 5, 10), delta = c(0, 0.2, 0.5, 0.8))
+> ## End(Not run)
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("expected_loss_grid", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("expected_loss_grid_gpu")
+> ### * expected_loss_grid_gpu
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: expected_loss_grid_gpu
+> ### Title: GPU-Accelerated Grid of Expected Losses
+> ### Aliases: expected_loss_grid_gpu
+> 
+> ### ** Examples
+> 
+> ## Not run: 
+> ##D results <- expected_loss_grid_gpu(
+> ##D   n = c(3, 5, 10), delta = c(0, 0.2, 0.5, 0.8), reps = 1e6
+> ##D )
+> ## End(Not run)
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("expected_loss_grid_gpu", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("optimal_alpha")
+> ### * optimal_alpha
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: optimal_alpha
+> ### Title: Compute Optimal Alpha for Decision-Theoretic Frequentist Rule
+> ### Aliases: optimal_alpha
+> 
+> ### ** Examples
+> 
+> optimal_alpha(n = 10, delta1 = 0.5)
+$alpha_opt
+[1] 0.006692508
+
+$power_at_opt
+[1] 0.04441544
+
+$expected_loss_opt
+[1] 0.09890471
+
+$expected_loss_005
+[1] 0.1064904
+
+> optimal_alpha(n = 5, delta1 = 0.8, pi1 = 0.3)
+$alpha_opt
+[1] 4.684486e-05
+
+$power_at_opt
+[1] 0.0005196579
+
+$expected_loss_opt
+[1] 0.06000161
+
+$expected_loss_005
+[1] 0.08295563
+
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("optimal_alpha", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("pipeline_fdr")
+> ### * pipeline_fdr
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: pipeline_fdr
+> ### Title: Pipeline False Discovery Rate for Two-Stage Screening
+> ### Aliases: pipeline_fdr
+> 
+> ### ** Examples
+> 
+> # Typical screening scenario
+> pipeline_fdr(t_star = 0.80, tau = 1, n1 = 5, delta = 0.5, pi1 = 0.30)
+$fdr_pipeline
+[1] 0.2015961
+
+$fpr_stage1
+[1] 0.3193378
+
+$power_stage1
+[1] 0.4186883
+
+$power_stage2
+[1] 0.3524089
+
+$fpr_pipeline
+[1] 0.01596689
+
+> 
+> # Stringent screen with low base rate
+> pipeline_fdr(t_star = 0.95, tau = 1, n1 = 10, delta = 0.8, pi1 = 0.10)
+$fdr_pipeline
+[1] 0.08337035
+
+$fpr_stage1
+[1] 0.0715695
+
+$power_stage1
+[1] 0.4948169
+
+$power_stage2
+[1] 0.715613
+
+$fpr_pipeline
+[1] 0.003578475
+
+> 
+> # Sweep over base rates
+> sapply(seq(0.05, 0.50, 0.05), function(p)
++   pipeline_fdr(t_star = 0.80, tau = 1, n1 = 5, delta = 0.5, pi1 = p)$fdr_pipeline)
+ [1] 0.67278153 0.49339494 0.38011849 0.30209278 0.24507871 0.20159609
+ [7] 0.16733869 0.13965225 0.11681165 0.09764704
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("pipeline_fdr", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("plot_base_rate")
+> ### * plot_base_rate
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: plot_base_rate
+> ### Title: Plot Base Rate Analysis
+> ### Aliases: plot_base_rate
+> 
+> ### ** Examples
+> 
+> br <- base_rate_analysis(n = 5, reps = 1000)
+> plot_base_rate(br)
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("plot_base_rate", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("plot_decision_boundary")
+> ### * plot_decision_boundary
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: plot_decision_boundary
+> ### Title: Plot Decision Boundary
+> ### Aliases: plot_decision_boundary
+> 
+> ### ** Examples
+> 
+> plot_decision_boundary()
+> plot_decision_boundary(c_fp = 1.0, c_i = 0.5)  # more aggressive
+> plot_decision_boundary(c_fp = 2.0, c_i = 0.1)  # more conservative
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("plot_decision_boundary", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("plot_loss_surface")
+> ### * plot_loss_surface
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: plot_loss_surface
+> ### Title: Plot Loss Surface
+> ### Aliases: plot_loss_surface
+> 
+> ### ** Examples
+> 
+> cal <- calibrate_loss(n = 5, delta = c(0, 0.5), reps = 500)
+> plot_loss_surface(cal)
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("plot_loss_surface", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("realized_loss")
+> ### * realized_loss
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: realized_loss
+> ### Title: Compute Realized Loss for Individual Decisions
+> ### Aliases: realized_loss
+> 
+> ### ** Examples
+> 
+> realized_loss("positive", true_delta = 0.5)  # correct: 0
+[1] 0
+> realized_loss("inconclusive", true_delta = 0.5)  # waste: 0.2
+[1] 0.2
+> realized_loss("positive", true_delta = 0)  # false positive: 1.0
+[1] 1
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("realized_loss", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("realized_loss_magnitude")
+> ### * realized_loss_magnitude
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: realized_loss_magnitude
+> ### Title: Magnitude-Sensitive Realized Loss
+> ### Aliases: realized_loss_magnitude
+> 
+> ### ** Examples
+> 
+> # Standard: same cost regardless of magnitude
+> realized_loss("positive", true_delta = -2)  # 1.0
+[1] 1
+> 
+> # Magnitude-sensitive: larger penalty for larger error
+> realized_loss_magnitude("positive", true_delta = -2)  # 2.0
+[1] 2
+> realized_loss_magnitude("positive", true_delta = -0.1)  # 1.0
+[1] 1
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("realized_loss_magnitude", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("run_app")
+> ### * run_app
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: run_app
+> ### Title: Launch Interactive Decision Explorer
+> ### Aliases: run_app
+> 
+> ### ** Examples
+> 
+> ## Not run: 
+> ##D run_app()
+> ## End(Not run)
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("run_app", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("sequential_decision")
+> ### * sequential_decision
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: sequential_decision
+> ### Title: Sequential Two-Stage Decision
+> ### Aliases: sequential_decision
+> 
+> ### ** Examples
+> 
+> sequential_decision(n_pilot = 5, n_confirm = 20, delta = 0.5)
+$proceed_rate
+[1] 0.428
+
+$discovery_rate
+[1] 0.1454
+
+$expected_cost
+[1] 2.712
+
+$expected_utility
+[1] 0.196
+
+$n_pilot
+[1] 5
+
+$n_confirm
+[1] 20
+
+$delta
+[1] 0.5
+
+$screen_threshold
+[1] 0.8
+
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("sequential_decision", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("set_parallel")
+> ### * set_parallel
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: set_parallel
+> ### Title: Set Parallel Backend
+> ### Aliases: set_parallel
+> 
+> ### ** Examples
+> 
+> set_parallel(workers = 4)
+bayesDecisionR: parallel backend set to 'multicore' with 4 workers.
+> # Now expected_loss(), calibrate_loss(), etc. use 4 cores
+> 
+> set_parallel(backend = "sequential")  # disable
+bayesDecisionR: parallel backend set to 'sequential' with 19 workers.
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("set_parallel", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> ### * <FOOTER>
+> ###
+> cleanEx()
+> options(digits = 7L)
+> base::cat("Time elapsed: ", proc.time() - base::get("ptime", pos = 'CheckExEnv'),"\n")
+Time elapsed:  4.745 0.05 4.805 0.006 0.008 
+> grDevices::dev.off()
+null device 
+          1 
+> ###
+> ### Local variables: ***
+> ### mode: outline-minor ***
+> ### outline-regexp: "\\(> \\)?### [*]+" ***
+> ### End: ***
+> quit('no')
